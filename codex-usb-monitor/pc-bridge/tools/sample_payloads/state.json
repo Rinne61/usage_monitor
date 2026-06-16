@@ -1,0 +1,25 @@
+{
+  "type": "state",
+  "ts": "2026-05-12T12:34:56+09:00",
+  "codex": {
+    "primary_used_percent": 49,
+    "primary_remaining_percent": 51,
+    "primary_reset_time": "16:49",
+    "secondary_used_percent": 8,
+    "secondary_remaining_percent": 92,
+    "secondary_reset_time": "12/05 - 09:01",
+    "credits_balance": 0,
+    "plan": "plus",
+    "rate_limit_reached_type": "OK",
+    "availability": "online"
+  },
+  "pc": {
+    "cpu_percent": 23.5,
+    "ram_percent": 61.2,
+    "active_window": "Codex - project-a",
+    "codex_windows": 2,
+    "chatgpt_windows": 1,
+    "cursor_running": true,
+    "vscode_running": true
+  }
+}
