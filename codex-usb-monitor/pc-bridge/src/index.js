@@ -64,7 +64,7 @@ class PcBridge {
 
     // Two independent loops decouple the 1 Hz heartbeat to the ESP32 from
     // collector latency: the firmware flips to STALE after 10 s without a
-      // valid `state`, and any collector (dbus screensaver chain, HTTP)
+    // valid `state`, and any collector (dbus screensaver chain, HTTP)
     // can occasionally stall longer than that. Holding the most recent
     // snapshot in `latestState` lets the sender keep firing at a steady
     // cadence while the collector catches up in the background.
@@ -88,6 +88,7 @@ class PcBridge {
     log('info', `Codex data: ${config.codex.enabled ? 'ENABLED' : chalk.dim('disabled')}`);
     log('info', `Claude data: ${config.claude.enabled ? 'ENABLED' : chalk.dim('disabled')}`);
     log('info', `Claude ingest: ${config.claude.ingestEnabled ? 'ENABLED' : chalk.dim('disabled')}`);
+    log('info', `Config file: ${chalk.cyan(config.runtime.envPath)}`);
     log('info', `Target serial port: ${config.serial.port ? chalk.cyan(config.serial.port) : chalk.yellow('not set')}`);
     log('info', `Send interval: ${config.timing.sendIntervalMs}ms`);
 

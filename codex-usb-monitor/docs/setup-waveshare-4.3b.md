@@ -126,6 +126,6 @@ The firmware also shows mock UI data immediately after boot.
 ### Screen Shows Mock But Does Not Update
 
 - start `pc-bridge`
-- check `.env` `SERIAL_PORT`
+- check the active platform `.env` `SERIAL_PORT`
 - make sure no serial monitor is holding the same port
 - watch PC logs for `Serial port connected` and `sent #...`

@@ -2,6 +2,8 @@
 
 Desktop Codex usage dashboard for Waveshare ESP32-S3-Touch-LCD-4.3B / 4.3S3-B.
 
+![Codex USB Monitor dashboard running on Waveshare ESP32-S3-Touch-LCD-4.3B](docs/assets/dashboard-example.jpg)
+
 This is not an HDMI secondary display. The PC does not render pixels to the screen. The ESP32 runs firmware, receives JSON over USB CDC serial, and renders its own LVGL UI.
 
 The USB-C cable has two jobs:
@@ -27,6 +29,12 @@ First version is USB-only. Wi-Fi, MQTT, WebSocket, HTTP, and Home Assistant are 
 codex-usb-monitor/
   README.md
   docs/
+    assets/
+      dashboard-example.jpg
+    install/
+      linux.md
+      macos.md
+    privacy-and-security.md
     architecture.md
     usb-protocol.md
     setup-waveshare-4.3b.md
@@ -51,11 +59,42 @@ codex-usb-monitor/
       stateAggregator.js
       mockCodex.js
       codexProvider.js
+      claudeProvider.js
+      claudeIngestServer.js
       systemStats.js
       windowStats.js
       config.js
+    platforms/
+      linux/
+        .env.example
+        install.sh
+        start.sh
+      macos/
+        .env.example
+        install.sh
+        start.sh
+    tools/
+      claude-statusline-usage-monitor.js
   tools/sample_payloads/
 ```
+
+## Install Guides
+
+Use the system-specific guide for the host that will run `pc-bridge`:
+
+- [Linux install](docs/install/linux.md)
+- [macOS install](docs/install/macos.md)
+
+Both versions share the same bridge source code and keep separate runtime
+configuration under `pc-bridge/platforms/<system>/.env`.
+
+## Open Source And Security
+
+- License: [MIT](../LICENSE)
+- Third party notices: [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
+- Contributing: [../CONTRIBUTING.md](../CONTRIBUTING.md)
+- Security policy: [../SECURITY.md](../SECURITY.md)
+- Privacy and security boundaries: [docs/privacy-and-security.md](docs/privacy-and-security.md)
 
 ## Firmware
 
@@ -88,36 +127,54 @@ The firmware enables PSRAM, USB CDC on boot, LVGL v8.x, ArduinoJson, and the off
 
 ## PC Bridge
 
-Install:
+Install the bridge version for your host OS:
 
 ```bash
 cd codex-usb-monitor/pc-bridge
-npm install
+npm run setup:linux   # Linux: choose this on Linux
+npm run setup:macos   # macOS: choose this on macOS
 ```
 
-Configure:
+Configure the generated platform file:
+
+```text
+pc-bridge/platforms/linux/.env
+pc-bridge/platforms/macos/.env
+```
+
+Run:
 
 ```bash
-cp .env.example .env
+npm run start:linux   # Linux
+npm run start:macos   # macOS
 ```
 
-Example `.env`:
+The bridge loads the platform file through `BRIDGE_ENV_FILE` and prints the
+resolved config path on startup. The generic flow still works if you want one
+manual config file: copy `pc-bridge/.env.example` to `pc-bridge/.env`, then run
+`npm start`.
+
+Example Linux `.env`:
 
 ```ini
 SERIAL_PORT=/dev/ttyACM0
 SERIAL_BAUD=115200
 MOCK_MODE=false
 CODEX_DATA_ENABLED=true
-CODEX_HOME_PATH=/home/cui/.codex
+CODEX_HOME_PATH=~/.codex
+```
+
+Example macOS `.env`:
+
+```ini
+SERIAL_PORT=/dev/cu.usbmodem1101
+SERIAL_BAUD=115200
+MOCK_MODE=false
+CODEX_DATA_ENABLED=true
+CODEX_HOME_PATH=~/.codex
 ```
 
 If `SERIAL_PORT` is empty, the bridge lists available serial ports and asks you to choose one.
-
-Run:
-
-```bash
-npm start
-```
 
 The bridge sends one `state` message per second. With `MOCK_MODE=false`, Codex usage is read from the local Codex login on the PC; CPU/RAM/window/process status is still collected locally.
 
@@ -158,11 +215,11 @@ Recommended real-data config:
 ```ini
 MOCK_MODE=false
 CODEX_DATA_ENABLED=true
-CODEX_HOME_PATH=/home/cui/.codex
+CODEX_HOME_PATH=~/.codex
 CODEX_FALLBACK_TO_MOCK=false
 ```
 
-If your Codex auth file does not contain `tokens.access_token`, set `CODEX_ACCESS_TOKEN` in `pc-bridge/.env` as a PC-only fallback. Never put this token in ESP32 firmware.
+If your Codex auth file does not contain `tokens.access_token`, set `CODEX_ACCESS_TOKEN` in the active platform `.env` as a PC-only fallback. Never put this token in ESP32 firmware.
 
 Codex tokens or login credentials must stay on the PC. Do not put them in ESP32 firmware.
 
@@ -204,7 +261,7 @@ Use this when Claude Code and `pc-bridge` run on the same Mac/Linux/Windows mach
 
 2. Restart Claude Code. The cache file starts updating each time the status bar refreshes.
 
-In `pc-bridge/.env`:
+In the active platform `.env`:
 
 ```ini
 CLAUDE_DATA_ENABLED=true
@@ -226,7 +283,7 @@ Requirements:
 - The bridge process can access the Claude Code credential in macOS Keychain.
 - Network access to `https://api.anthropic.com/api/oauth/usage` is available.
 
-In `pc-bridge/.env`:
+In `pc-bridge/platforms/macos/.env`:
 
 ```ini
 CLAUDE_DATA_ENABLED=true
@@ -243,7 +300,7 @@ The OAuth quota response can populate the 5h and 7d bars. It does not include cu
 
 Use this when Claude Code runs on a Mac, but the ESP32/bridge stays attached to a Linux or Windows box.
 
-On the bridge machine, enable the HTTP ingest endpoint in `pc-bridge/.env`:
+On the bridge machine, enable the HTTP ingest endpoint in its active platform `.env`:
 
 ```ini
 CLAUDE_DATA_ENABLED=true
@@ -298,9 +355,9 @@ The bridge detects desktop lock state every tick and emits `pc.screen_locked`. T
 - locked (`Win+L`, GNOME / KDE / lock-screen on macOS): backlight goes to 0 — screen physically dark.
 - unlocked: backlight returns to `DISPLAY_BRIGHTNESS` (default 80).
 
-Detection uses `loginctl LockedHint` (cross-DE on systemd) with `org.gnome.ScreenSaver` / `org.freedesktop.ScreenSaver` DBus as a fallback on Linux; `tasklist` finding `LogonUI.exe` on Windows; `CGSessionCopyCurrentDictionary` on macOS.
+Detection uses `loginctl LockedHint` (cross-DE on systemd) with `org.gnome.ScreenSaver` / `org.freedesktop.ScreenSaver` DBus as a fallback on Linux; `ioreg` with a Quartz fallback on macOS.
 
-Set `PC_DETECT_LOCK=false` in `pc-bridge/.env` to disable. When detection returns `null` (unsupported platform / probe failed) the firmware keeps the last known state instead of guessing.
+Set `PC_DETECT_LOCK=false` in the active platform `.env` to disable. When detection returns `null` (unsupported platform / probe failed) the firmware keeps the last known state instead of guessing.
 
 ## Common Issues
 

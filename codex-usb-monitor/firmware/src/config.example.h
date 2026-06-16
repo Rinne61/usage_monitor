@@ -35,6 +35,7 @@
  * Default: 1000 (1 second)
  */
 #define REFRESH_INTERVAL_MS 1000
+#define READY_INTERVAL_MS 30000
 
 /*
  * Mock Mode
@@ -60,11 +61,16 @@
  * Default: 115200
  */
 #define USB_CDC_BAUD 115200
-#define USB_SERIAL_RX_BUFFER_SIZE 4096
+// RX buffer sized to hold several queued state messages (~1 KB each) so a
+// transient LVGL hiccup on the firmware doesn't immediately back-pressure the
+// PC-side drain.
+#define USB_SERIAL_RX_BUFFER_SIZE 8192
 #define USB_SERIAL_TX_BUFFER_SIZE 1024
-#define READY_INTERVAL_MS 30000
-#define SERIAL_LINE_BUFFER_SIZE 4096
-#define JSON_DOC_CAPACITY 4096
+#define SERIAL_LINE_BUFFER_SIZE 8192
+// ArduinoJson v6 DynamicJsonDocument size is the parse-tree heap budget, not
+// the JSON byte length. Rule of thumb is 2-3x the JSON string. Leave headroom
+// for variable-length fields like `active_window` (IDE/browser titles spike).
+#define JSON_DOC_CAPACITY 8192
 
 /*
  * Display Brightness (%)
@@ -74,5 +80,7 @@
  * Default: 80
  */
 #define DISPLAY_BRIGHTNESS 80
+#define BRIGHTNESS_FADE_STEP_MS 20
+#define BRIGHTNESS_FADE_STEP_PCT 2
 
 #endif

@@ -12,6 +12,10 @@ class ClaudeIngestServer {
   async start() {
     if (!this.config.claude.ingestEnabled || this.server) return;
 
+    if (!this.config.claude.ingestToken && !this._isLoopbackHost(this.config.claude.ingestHost)) {
+      throw new Error('CLAUDE_INGEST_TOKEN is required when CLAUDE_INGEST_HOST is not loopback');
+    }
+
     this.server = http.createServer((req, res) => {
       this._handleRequest(req, res).catch((err) => {
         this.log('warn', `Claude ingest failed: ${err.message}`);
@@ -72,6 +76,11 @@ class ClaudeIngestServer {
     const headerToken = req.headers['x-claude-usage-token'];
 
     return bearer === token || headerToken === token;
+  }
+
+  _isLoopbackHost(host) {
+    const value = String(host || '').toLowerCase();
+    return value === '127.0.0.1' || value === 'localhost' || value === '::1';
   }
 
   _validatePayload(raw) {

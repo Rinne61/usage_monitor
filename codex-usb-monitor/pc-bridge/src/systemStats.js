@@ -236,6 +236,16 @@ class SystemStats {
 
   async _lockedMacOS() {
     try {
+      const out = await execFileQuick('ioreg', ['-n', 'Root', '-d1']);
+      const match = out.match(/"CGSSessionScreenIsLocked"\s*=\s*(Yes|No|true|false|1|0)/i);
+      if (match) {
+        return /^(yes|true|1)$/i.test(match[1]);
+      }
+    } catch {
+      // try Quartz fallback
+    }
+
+    try {
       const out = await execFileQuick('python3', [
         '-c',
         'import sys\nimport Quartz\nd = Quartz.CGSessionCopyCurrentDictionary()\nprint(int(bool(d.get("CGSSessionScreenIsLocked", 0))) if d else 0)',

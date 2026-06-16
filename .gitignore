@@ -27,6 +27,10 @@ npm-debug.log*
 # Claude Code 本地设置（机器相关）
 # ============================================================
 .claude/settings.local.json
+.codex/
+.agents/
+codex-usb-monitor/.codex/
+codex-usb-monitor/.agents/
 
 # ============================================================
 # Python / OS

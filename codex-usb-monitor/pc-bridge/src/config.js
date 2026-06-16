@@ -2,7 +2,10 @@ const dotenv = require('dotenv');
 const path = require('path');
 const os = require('os');
 
-const envPath = path.resolve(__dirname, '..', '.env');
+const bridgeRoot = path.resolve(__dirname, '..');
+const envPath = process.env.BRIDGE_ENV_FILE
+  ? path.resolve(bridgeRoot, process.env.BRIDGE_ENV_FILE)
+  : path.join(bridgeRoot, '.env');
 dotenv.config({ path: envPath });
 
 function parseEnv(key, defaultValue, parser) {
@@ -11,7 +14,11 @@ function parseEnv(key, defaultValue, parser) {
     return defaultValue;
   }
   if (parser) {
-    return parser(raw);
+    const parsed = parser(raw);
+    if (typeof parsed === 'number' && Number.isNaN(parsed)) {
+      return defaultValue;
+    }
+    return parsed;
   }
   return raw;
 }
@@ -31,6 +38,11 @@ function resolveCodexHome(raw) {
 }
 
 const config = {
+  runtime: {
+    bridgeRoot,
+    envPath,
+  },
+
   serial: {
     port: parseEnv('SERIAL_PORT', null),
     baudRate: parseEnv('SERIAL_BAUD', 115200, parseInt),

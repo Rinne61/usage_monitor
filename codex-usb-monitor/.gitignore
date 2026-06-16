@@ -1,0 +1,11 @@
+# Local documentation snapshot state
+.docsync/
+
+# Firmware build output and local vendor checkout
+firmware/.pio/
+firmware/ESP32_Display_Panel/
+
+# Node dependencies and private runtime configuration
+pc-bridge/node_modules/
+pc-bridge/.env
+pc-bridge/platforms/*/.env

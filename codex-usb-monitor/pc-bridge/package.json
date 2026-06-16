@@ -5,6 +5,10 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
+    "start:linux": "sh platforms/linux/start.sh",
+    "start:macos": "sh platforms/macos/start.sh",
+    "setup:linux": "sh platforms/linux/install.sh",
+    "setup:macos": "sh platforms/macos/install.sh",
     "dev": "nodemon src/index.js",
     "test": "echo 'No tests yet'"
   },

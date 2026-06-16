@@ -45,11 +45,15 @@ The bridge is a Node.js app:
 | `src/index.js` | app lifecycle, serial selection, logging |
 | `src/config.js` | `.env` parsing |
 | `src/serialTransport.js` | serial open/write/read/reconnect |
-| `src/stateAggregator.js` | combines Codex and PC state |
+| `src/stateAggregator.js` | combines Codex, Claude, and PC state |
 | `src/mockCodex.js` | first-version mock Codex provider |
-| `src/codexProvider.js` | `normalizeCodexState()` and future real input |
+| `src/codexProvider.js` | Codex auth, polling, token refresh, and normalization |
+| `src/claudeProvider.js` | Claude Code statusLine and macOS OAuth quota provider |
+| `src/claudeIngestServer.js` | optional HTTP ingest for remote Claude Code statusLine JSON |
 | `src/systemStats.js` | CPU/RAM/disk/network/uptime |
-| `src/windowStats.js` | active window, window counts, process checks |
+| `src/windowStats.js` | best-effort active window title on Linux/macOS |
+| `platforms/linux/` | Linux `.env` template plus setup/start wrappers |
+| `platforms/macos/` | macOS `.env` template plus setup/start wrappers |
 
 Codex credentials and tokens stay on the PC. The ESP32 receives only normalized display state.
 
@@ -69,8 +73,10 @@ Implemented:
 
 - USB CDC only
 - NDJSON only
-- mock Codex usage
+- mock and real Codex usage
+- Claude Code statusLine usage, optional macOS OAuth quota, and optional HTTP ingest
 - real local PC stats where OS permissions allow
+- Linux and macOS bridge wrappers with separate runtime config
 - LVGL 800x480 dashboard
 - stale/offline state
 

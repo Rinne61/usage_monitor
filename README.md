@@ -2,7 +2,17 @@
 
 桌面硬件用量仪表盘：用一块 Waveshare ESP32-S3 触摸屏，实时显示 **Codex** 与 **Claude Code** 的额度/上下文用量，以及本机 CPU / RAM / 活动窗口 / 锁屏状态。
 
-主项目在 [`codex-usb-monitor/`](codex-usb-monitor/)，完整文档（USB 协议、数据源、自动亮度、排错）见 [codex-usb-monitor/README.md](codex-usb-monitor/README.md)。
+![Codex USB Monitor dashboard running on Waveshare ESP32-S3-Touch-LCD-4.3B](codex-usb-monitor/docs/assets/dashboard-example.jpg)
+
+主项目在 [`codex-usb-monitor/`](codex-usb-monitor/)，完整文档（USB 协议、数据源、自动亮度、排错）见 [codex-usb-monitor/README.md](codex-usb-monitor/README.md)。安装入口分为 [Linux](codex-usb-monitor/docs/install/linux.md) 和 [macOS](codex-usb-monitor/docs/install/macos.md) 两份子文档。
+
+## 开源信息
+
+- License: [MIT](LICENSE)
+- 第三方依赖说明: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- 贡献指南: [CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全披露: [SECURITY.md](SECURITY.md)
+- 隐私与安全边界: [codex-usb-monitor/docs/privacy-and-security.md](codex-usb-monitor/docs/privacy-and-security.md)
 
 ## 组成
 
@@ -33,9 +43,10 @@ PC 桥接：
 
 ```bash
 cd codex-usb-monitor/pc-bridge
-npm install
-cp .env.example .env   # 配置串口与 Codex/Claude 数据源
-npm start
+npm run setup:linux    # Linux 二选一
+npm run setup:macos    # macOS 二选一
+npm run start:linux    # Linux 对应运行
+npm run start:macos    # macOS 对应运行
 ```
 
 ## 显示内容
@@ -45,4 +56,4 @@ npm start
 - **底部全局栏**：活动窗口、CPU、RAM。
 - **自动亮度**：检测到桌面锁屏（`Win+L` / GNOME / KDE / macOS）时背光归零，解锁恢复。
 
-> 注：仓库已忽略 `firmware/.pio/`（构建产物 ~400M）、`pc-bridge/node_modules/` 与本地 `.env`。克隆后按上面的步骤本地重建即可。
+> 注：仓库已忽略 `firmware/.pio/`（构建产物 ~400M）、`pc-bridge/node_modules/`、本地 `.env`、Codex/Claude 本地设置和文档同步缓存。克隆后按上面的步骤本地重建即可。

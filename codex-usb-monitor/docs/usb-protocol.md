@@ -40,7 +40,8 @@ Codex fields:
 | `last_update_time` | provider update timestamp |
 
 Claude fields (populated from Claude Code's `statusLine` JSON; see
-[setup-waveshare-4.3b.md](setup-waveshare-4.3b.md) and pc-bridge `.env.example` for the hook):
+[install/linux.md](install/linux.md), [install/macos.md](install/macos.md), and
+pc-bridge platform `.env.example` files for the hook):
 
 | Field | Meaning |
 | --- | --- |
@@ -64,7 +65,7 @@ PC fields:
 | --- | --- |
 | `cpu_percent` | CPU usage percent |
 | `ram_percent` | RAM usage percent |
-| `active_window` | active window title — Linux/X11 uses `xprop _NET_WM_NAME`; empty string when no window is detected |
+| `active_window` | best-effort active window title. Linux/X11 uses `xprop`; macOS uses `osascript`; empty string when detection is unavailable or denied |
 | `disk_percent` | optional main disk usage percent |
 | `network_online` | optional network status |
 | `uptime_seconds` | optional host uptime |
